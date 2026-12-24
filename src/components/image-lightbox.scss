@@ -1,0 +1,277 @@
+.lightbox {
+  position: fixed;
+  left: 0;
+  width: 100vw;
+  z-index: 2201; /* 只要你的内容区没有比它更高的 z-index 即可 */
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff;
+}
+.lightbox::backdrop {
+  background: transparent;
+}
+.lb-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 20px;
+  box-sizing: border-box;
+}
+
+/* 顶部栏 */
+.lb-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  flex-shrink: 0;
+
+}
+.lb-code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.lb-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 50%;
+}
+
+.lb-counter {
+  color: #aaa;
+  font-size: 14px;
+}
+.lb-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.lb-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.lb-btn:hover,
+.lb-btn.active {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* 中间舞台 */
+.lb-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* 👈 原来是 space-between，改成 center 才会居中 */
+  gap: 16px;
+  padding: 10px 0;
+}
+.lb-nav {
+  width: 44px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 28px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lb-nav:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* 1. 拼图裁切模式 */
+.lb-frame-tile {
+  aspect-ratio: var(--ar);
+  width: min(80vw, calc(70vh * var(--ar)));
+  max-height: 70vh;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #111;
+}
+.lb-img-tile {
+  display: block;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* 2. 完整长图滚动模式 */
+.lb-frame-full {
+  width: fit-content;
+  max-width: min(86vw, 960px);
+  max-height: 100%; /* 👈 用 max-height 代替固定 height: 100%，短图就能垂直居中了 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 6px;
+  background: #111;
+}
+.lb-img-full {
+  display: block;
+  max-width: 100%;
+  //width: auto;
+  height: auto;
+  //margin: 0 auto;
+}
+
+/* 3. 普通单图模式 */
+.lb-frame-single {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.lb-img-single {
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* 底部缩略图导航条 */
+.lb-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+  flex-shrink: 0;
+}
+.lb-thumb {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: #222;
+  cursor: pointer;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.lb-thumb:hover {
+  opacity: 0.9;
+}
+.lb-thumb.on {
+  opacity: 1;
+  border-color: #409eff;
+}
+.lb-thumb-frame {
+  display: block;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.lb-thumb-single {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.light-scroll-box::-webkit-scrollbar-track {
+  background: #000; /* 滚动条轨道 */
+  border-radius: 4px;
+}
+
+.lb-full-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px; /* 多张长图之间的间隔 */
+  width: 100%;
+}
+
+.lb-full-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 100%;
+}
+
+.lb-img-error {
+  width: 100%;
+  height: 100%;
+  min-width: min(72vw, 480px);
+  min-height: 270px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  /* 第1层：中心亮、四周渐暗的径向渐变背景；第2层：四周边框流光渐变 */
+  background:
+          radial-gradient(
+                          ellipse at 50% 44%,
+                          rgba(32, 36, 48, 0.95) 0%,
+                          rgba(18, 20, 27, 0.90) 60%,
+                          rgba(12, 13, 18, 0.82) 100%
+          ) padding-box,
+          linear-gradient(
+                          135deg,
+                          rgba(244, 88, 115, 0.45) 0%,
+                          rgba(96, 165, 250, 0.30) 50%,
+                          rgba(255, 255, 255, 0.06) 100%
+          ) border-box;
+  box-shadow:
+          0 24px 64px rgba(0, 0, 0, 0.65),
+          0 0 40px rgba(244, 88, 115, 0.07),
+          inset 0 0 48px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  color: #4b5060;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* 长图与普通单图模式使用固定的舒适横版卡片比例，防止被压缩成窄条 */
+.lb-img-error-card {
+  width: min(80vw, 520px);
+  height: 320px;
+  margin: auto;
+}
+
+.lb-error-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.lb-error-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.lb-error-sub {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.lb-thumb-error {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #181a22;
+  color: #5b606e;
+  font-size: 12px;
+}

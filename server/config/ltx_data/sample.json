@@ -1,0 +1,84 @@
+[
+  {
+    "code": "SSNI-497",
+    "title": "标题",
+    "title_zh": "中文标题",
+    "actors": [
+      "角色名"
+    ],
+    "date": "2019-06-19",
+    "maker": "S1 NO.1 STYLE",
+    "cover": "封面图",
+    "url": "数据源地址",
+    "score": 5,
+    "votes": 13453,
+    "pending": false,
+    "shot": "截图",
+    "added_at": 1796052464736,
+    "director": "X",
+    "genres": [
+      "标签","标签"
+    ],
+    "subtitle": "中文字幕 地址",
+    "link": "下载地址",
+    "linkPending": false,
+    "linkType": "ed2k",
+    "resources": [
+      {
+        "link": "下载地址",
+        "type": "ed2k",
+        "size": 13394588161,
+        "added_at": 1796052464736
+      },
+      {
+        "link": "下载地址2",
+        "type": "ed2k",
+        "size": 10574603852,
+        "added_at": 1792432920000
+      }
+    ],
+    "rawScore": 4.71,
+    "size": 13394588161
+  },
+  {
+    "code": "SSNI-497",
+    "title": "标题",
+    "title_zh": "中文标题",
+    "actors": [
+      "新ありな"
+    ],
+    "date": "2019-06-19",
+    "maker": "S1 NO.1 STYLE",
+    "cover": "封面图",
+    "url": "数据源地址",
+    "score": 5,
+    "votes": 13453,
+    "pending": false,
+    "shot": "截图",
+    "added_at": 1796052464736,
+    "director": "X",
+    "genres": [
+      "标签","标签"
+    ],
+    "subtitle": "中文字幕 地址",
+    "link": "下载地址",
+    "linkPending": false,
+    "linkType": "ed2k",
+    "resources": [
+      {
+        "link": "下载地址",
+        "type": "ed2k",
+        "size": 13394588161,
+        "added_at": 1796052464736
+      },
+      {
+        "link": "下载地址2",
+        "type": "ed2k",
+        "size": 10574603852,
+        "added_at": 1792432920000
+      }
+    ],
+    "rawScore": 4.71,
+    "size": 13394588161
+  }
+]

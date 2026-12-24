@@ -1,0 +1,662 @@
+/* 遮罩与弹窗外框 */
+.vm-backdrop {
+  position: fixed;
+  top: 30px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1500;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.vm-window {
+  width: min(94vw, 940px);
+  max-height: calc(100vh - 44px);
+  background: #14161c;
+  border: 1px solid #282b36;
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #e5e7eb;
+}
+
+.vm-window--edit {
+  width: min(94vw, 800px);
+}
+
+/* 1. 头部 */
+.vm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: #181a22;
+  border-bottom: 1px solid #252834;
+  flex-shrink: 0;
+}
+
+.vm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.vm-header-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #f3f4f6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vm-title-icon {
+  width: 17px;
+  height: 17px;
+  color: #f45873;
+}
+
+.vm-header-btn {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  border-radius: 9999px;
+}
+
+.vm-close-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #2d313f;
+  border-radius: 8px;
+  background: #20232d;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vm-close-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vm-close-btn:hover {
+  background: rgba(244, 88, 115, 0.16);
+  border-color: rgba(244, 88, 115, 0.6);
+  color: #f45873;
+}
+
+/* 2. 查找栏（修改视频） */
+.vm-search-bar {
+  padding: 12px 20px;
+  background: #161820;
+  border-bottom: 1px solid #222530;
+  flex-shrink: 0;
+}
+
+.vm-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.vm-search-input {
+  flex: 1;
+}
+
+.vm-action-btn {
+  min-width: 84px;
+}
+
+/* 3. 中间主体（不滚动，由内部截图容器横向滚动） */
+.vm-body {
+  padding: 10px 16px;
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 左侧滚动列表 */
+.vm-left-list {
+  width: 155px;
+  flex-shrink: 0;
+  background: #101217;
+  border: 1px solid #252834;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 100%;
+  contain: size;
+}
+
+.vm-list-header {
+  padding: 8px 10px;
+  background: #181a22;
+  border-bottom: 1px solid #242733;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.vm-list-toolbar {
+  padding: 6px;
+  border-bottom: 1px solid #1e212c;
+  flex-shrink: 0;
+}
+
+.vm-list-add-btn {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px dashed rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.08);
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.vm-list-add-btn svg {
+  width: 11px;
+  height: 11px;
+}
+
+.vm-list-add-btn:hover {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(59, 130, 246, 0.8);
+  color: #93c5fd;
+}
+
+.vm-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vm-list-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.vm-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vm-list-scroll::-webkit-scrollbar-thumb {
+  background: #2c2f3a;
+  border-radius: 9999px;
+}
+.vm-list-scroll::-webkit-scrollbar-thumb:hover {
+  background: #404556;
+}
+
+.vm-list-empty {
+  margin: auto;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #5b606e;
+  padding: 20px 10px;
+}
+
+.vm-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #161820;
+  border: 1px solid transparent;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vm-list-item:hover {
+  background: #1d202b;
+  border-color: #2f3344;
+}
+
+.vm-list-item.active {
+  background: rgba(244, 88, 115, 0.14);
+  border-color: rgba(244, 88, 115, 0.55);
+  color: #f45873;
+}
+
+.vm-list-item.is-added .vm-item-code::after {
+  content: ' ✓';
+  color: #34d399;
+  font-size: 11px;
+}
+
+.vm-item-code {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vm-item-scraping {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  font-size: 10px;
+  font-weight: 500;
+  color: #93c5fd;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.vm-scraping-spin {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(147, 197, 253, 0.3);
+  border-top-color: #60a5fa;
+  animation: vm-spin 0.75s linear infinite;
+}
+
+@keyframes vm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vm-item-del {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #6b7280;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.12s ease;
+}
+
+.vm-list-item:hover .vm-item-del {
+  opacity: 1;
+}
+
+.vm-item-del:hover {
+  background: rgba(244, 88, 115, 0.2);
+  color: #f45873;
+}
+
+/* 右侧主工作区（上下结构：上层信息+封面，下层通栏截图） */
+.vm-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.15s ease;
+}
+
+.vm-workspace.is-disabled {
+  opacity: 0.55;
+}
+
+.vm-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+/* 统一卡片容器 */
+.vm-card {
+  background: #181a22;
+  border: 1px solid #252834;
+  border-radius: 11px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #232632;
+}
+
+.vm-card-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8b909d;
+}
+
+/* 基础信息网格 */
+.vm-form-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  gap: 7px 10px;
+}
+
+.vm-field {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vm-field--third {
+  grid-column: span 2;
+}
+
+.vm-field--full {
+  grid-column: 1 / -1;
+}
+
+.vm-field--stretch {
+  min-height: 0;
+}
+
+.vm-field--stretch .vm-textarea {
+  flex: 1;
+  min-height: 82px;
+}
+
+.vm-field-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #9ca3af;
+}
+
+.vm-input,
+.vm-textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: #0e0f12;
+  border: 1px solid #282b36;
+  color: #e5e7eb;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.vm-input {
+  height: 30px;
+}
+
+.vm-textarea {
+  padding: 6px 10px;
+  line-height: 1.4;
+  resize: none;
+  min-height: 52px;
+}
+
+.vm-textarea::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.vm-textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vm-textarea::-webkit-scrollbar-thumb {
+  background: #2c2f3a;
+  border-radius: 9999px;
+}
+.vm-textarea::-webkit-scrollbar-thumb:hover {
+  background: #404556;
+}
+.vm-textarea::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.vm-input:focus,
+.vm-textarea:focus {
+  border-color: #60a5fa;
+}
+
+.vm-input[readonly] {
+  color: #9ca3af;
+  background: #12141a;
+  cursor: default;
+}
+
+.vm-input::placeholder,
+.vm-textarea::placeholder {
+  color: #5b606e;
+}
+
+/* 封面卡片 */
+.vm-cover-card {
+  justify-content: space-between;
+}
+
+.vm-cover-box {
+  width: 100%;
+  background: #0a0b0e;
+  border: 1px solid #262934;
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vm-cover-box.is-empty {
+  aspect-ratio: 800 / 538;
+  max-height: 168px;
+}
+
+.vm-cover-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 175px;
+  object-fit: contain;
+}
+
+.vm-cover-empty {
+  color: #5b606e;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* 下层通栏截图卡片（左侧横向滚动截图 + 右侧地址输入框同一行） */
+.vm-shots-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.vm-shots-box {
+  width: 100%;
+  min-width: 0;
+  height: 100px;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #0e0f12;
+  border: 1px solid #262934;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.vm-shots-box::-webkit-scrollbar {
+  height: 5px;
+}
+.vm-shots-box::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vm-shots-box::-webkit-scrollbar-thumb {
+  background: #2c2f3a;
+  border-radius: 9999px;
+}
+.vm-shots-box::-webkit-scrollbar-thumb:hover {
+  background: #404556;
+}
+
+.vm-shots-empty {
+  width: 100%;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b606e;
+  font-size: 12px;
+}
+
+.vm-shot-img {
+  display: block;
+  height: 82px;
+  width: auto;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid #262934;
+  background: #14161c;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.vm-shot-img:hover {
+  border-color: #f45873;
+  transform: translateY(-1px);
+}
+
+.vm-shots-textarea {
+  height: 100px;
+  min-height: 100px;
+  resize: none;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* 4. 底部 JavDB 授权栏 & 操作按钮 */
+.vm-auth-bar--bottom {
+  padding: 8px 18px;
+  background: #161820;
+  border-top: 1px solid #222530;
+  flex-shrink: 0;
+}
+
+.vm-footer {
+  padding: 10px 18px;
+  background: #181a22;
+  border-top: 1px solid #252834;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.vm-btn {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vm-btn-primary {
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  color: #60a5fa;
+}
+.vm-btn-primary:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: rgba(59, 130, 246, 0.85);
+  color: #93c5fd;
+}
+
+.vm-btn-accent {
+  background: rgba(244, 88, 115, 0.14);
+  border: 1px solid rgba(244, 88, 115, 0.55);
+  color: #f45873;
+}
+.vm-btn-accent:hover {
+  background: rgba(244, 88, 115, 0.25);
+  border-color: rgba(244, 88, 115, 0.85);
+}
+
+.vm-btn-secondary {
+  background: #222530;
+  border: 1px solid #323646;
+  color: #e5e7eb;
+}
+.vm-btn-secondary:hover {
+  background: #2c303f;
+  color: #fff;
+}
+
+/* 弹窗淡入淡出 */
+.vm-fade-enter-active,
+.vm-fade-leave-active {
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.vm-fade-enter-from,
+.vm-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+@media (max-width: 860px) {
+  .vm-top-grid,
+  .vm-shots-stack {
+    grid-template-columns: 1fr;
+  }
+}

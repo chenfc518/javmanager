@@ -1,0 +1,19 @@
+# 第三方依赖和打包输出（最大头）
+node_modules/
+dist/
+build/
+out/
+.idea/
+dist-electron/
+release/
+
+# 大量无关图片/媒体素材（不影响你手动 Ctrl+V 贴图给它）
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+
+# 锁文件和日志
+package-lock.json
+*.log

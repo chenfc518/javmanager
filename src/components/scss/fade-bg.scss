@@ -1,0 +1,58 @@
+/* 背景淡入淡出动画 */
+.fade-bg-enter-active,
+.fade-bg-leave-active,
+.fade-bg-appear-active {
+  transition: opacity 0.3s ease;
+}
+.fade-bg-enter-from,
+.fade-bg-leave-to,
+.fade-bg-appear-from {
+  opacity: 0;
+}
+.fade-bg-enter-to,
+.fade-bg-leave-from,
+.fade-bg-appear-to {
+  opacity: 1;
+}
+
+/* 弹窗中心弹性弹出动画 */
+.pop-window-enter-active,
+.pop-window-appear-active {
+  animation: popIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+.pop-window-leave-active {
+  animation: popOut 0.25s ease forwards;
+}
+.pop-window-enter-from,
+.pop-window-appear-from {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* 弹出（带弹性） */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 收起 */
+@keyframes popOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}

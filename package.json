@@ -1,0 +1,94 @@
+{
+  "name": "electron-mpv-vue-app",
+  "version": "1.0.0",
+  "description": "Electron + Vue + Node.js + MPV 播放器应用",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:vite\" \"cross-env-shell wait-on http://localhost:5173 && npm run dev:electron\"",
+    "dev:electron": "cross-env NODE_ENV=development electron main.js",
+    "dev:vite": "cross-env NODE_ENV=development vite",
+    "dev:server": "cross-env NODE_ENV=development node server/index.js",
+    "build": "npm run build:vite && npm run build:electron && npm run build:server && npm run copy-resources",
+    "build:vite": "cross-env NODE_ENV=production vite build",
+    "build:electron": "cross-env NODE_ENV=production webpack --config build/webpack.main.config.js --mode production",
+    "build:server": "node build/esbuild.server.js",
+    "copy-resources": "node -e \"require('fs').rmSync('dist-electron/resources/server/config/ltx_data',{recursive:true,force:true})\" && cpx \"dist/**/*\" dist-electron/resources/app && cpx \"electron/mpv/mpv.exe\" dist-electron/resources/mpv && cpx \"electron/ffmpeg/ffprobe.exe\" dist-electron/resources/ffmpeg && cpx \"gfriends/Filetree.json\" dist-electron/resources/gfriends && cpx \"server/config/*\" dist-electron/resources/server/config && cpx \"server/config/ltx_data/{genres.json,genres.type.json,sample.json}\" dist-electron/resources/server/config/ltx_data && cpx \"node_modules/sqlite3/**/*\" dist-electron/resources/server/node_modules/sqlite3 && cpx \"node_modules/bindings/**/*\" dist-electron/resources/server/node_modules/bindings && cpx \"node_modules/file-uri-to-path/**/*\" dist-electron/resources/server/node_modules/file-uri-to-path && cpx \"node_modules/node-gyp-build/**/*\" dist-electron/resources/server/node_modules/node-gyp-build && cpx \"electron/7z/**/*\" dist-electron/resources/7z",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "@babel/preset-env": "^7.28.5",
+    "babel-loader": "^10.0.0",
+    "chokidar": "^3.5.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "fast-xml-parser": "^5.3.0",
+    "iconv-lite": "^0.7.0",
+    "klaw": "^4.1.0",
+    "mitt": "^3.0.1",
+    "mpv": "^2.0.2",
+    "node-fetch": "^3.3.2",
+    "node-gyp": "^9.4.0",
+    "node-gyp-build": "^4.8.4",
+    "p-limit": "^7.2.0",
+    "path": "^0.12.7",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7",
+    "undici": "^8.14.1",
+    "v-viewer": "^3.0.11",
+    "viewerjs": "^1.11.7",
+    "vue-router": "^4.6.3",
+    "ws": "^8.12.0"
+  },
+  "devDependencies": {
+    "@element-plus/icons-vue": "^2.1.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "cheerio": "^1.2.0",
+    "concurrently": "^8.2.2",
+    "cpx": "^1.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12",
+    "electron-rebuild": "^3.2.9",
+    "element-plus": "^2.3.8",
+    "esbuild": "^0.27.0",
+    "rimraf": "^6.1.0",
+    "sass-embedded": "^1.93.2",
+    "vite": "^7.1.7",
+    "vite-plugin-vue-devtools": "^8.0.2",
+    "vue": "^3.5.22",
+    "wait-on": "^7.2.0",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-node-externals": "^3.0.0"
+  },
+  "build": {
+    "appId": "com.cy.jav-app",
+    "productName": "JVPlayer",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "!dist-electron/resources/**/*",
+      "!dist-electron/**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "dist-electron/resources",
+        "to": "."
+      }
+    ],
+    "win": {
+      "target": "dir"
+    },
+    "asar": false,
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  }
+}

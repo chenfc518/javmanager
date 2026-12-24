@@ -1,0 +1,99 @@
+.ao-overlay{
+  position: fixed;
+  top: 40px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.4);
+  z-index: 998;
+}
+
+.ao-overlay.active{
+  top:0 !important;
+}
+
+/* 遮罩动画（保留你原来的） */
+.fade-ao-enter-active,
+.fade-ao-leave-active {
+  transition: opacity 0.3s;
+}
+.fade-ao-enter-from,
+.fade-ao-leave-to {
+  opacity: 0;
+}
+
+/* 侧边栏基础样式 */
+.ao-sidebar {
+  position: fixed;
+  left: 0;
+  top: 38px;
+  bottom: 0;
+  width: 200px;             /* 可按需调整 */
+  box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+  /* 保证变换不影响布局且启用 GPU 加速 */
+  transform: translateX(0);
+  will-change: transform;
+  background: rgba(20,20,20,1);
+  z-index: 1000;
+}
+
+.ao-container{
+  padding: 20px 5px 10px 20px;
+  overflow-y: scroll;
+}
+
+/* 使用 keyframes 实现：从左往右（进入）和从右往左（离开） */
+/* 进入动画：从左侧（-100%）移到原位（0） */
+.ao-sidebar-enter-active {
+  animation: ao-slideIn 0.2s forwards ease-out;
+}
+/* 离开动画：从原位（0）移回左侧（-100%）*/
+.ao-sidebar-leave-active {
+  animation: ao-slideOut 0.2s forwards ease-out;
+}
+
+/* keyframes：注意这里的数值是从 -100%（完全在左边） 到 0（就位） */
+@keyframes ao-slideIn {
+  0% {
+    transform: translateX(-100%); /* 从左侧开始（不可见） */
+  }
+  100% {
+    transform: translateX(0);     /* 到达位置 */
+  }
+}
+
+@keyframes ao-slideOut {
+  0% {
+    transform: translateX(0);     /* 当前在位置 */
+  }
+  100% {
+    transform: translateX(-100%); /* 向左滑出（消失） */
+  }
+}
+
+.option-item{
+  width: 100%;
+  margin-bottom: 10px;
+  >a{
+    color: #fff;
+    font-size: 15px;
+  }
+}
+
+.option-item-1{
+  padding-left: 15px;
+  >a{
+    display: block;
+    color: #aaa;
+    font-size: 13px;
+    margin-top: 5px;
+  }
+}
+
+.option-scroll{
+
+}
+
+.option-scroll::-webkit-scrollbar {
+  width: 2px; /* 横向滚动条的高度 */
+}

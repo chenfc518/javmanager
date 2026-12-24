@@ -1,0 +1,491 @@
+<template>
+  <Teleport to="body">
+    <div
+      v-if="visible && currentItem"
+      class="lightbox"
+      :style="{
+        top: `${topOffset}px`,
+        height: `calc(100vh - ${topOffset}px)`,
+      }"
+      @click.self="onBackgroundClick"
+    >
+      <div class="lb-container" @click.self="onBackgroundClick">
+        <!-- 顶部栏 -->
+        <div class="lb-bar">
+          <!-- 左边：code 和 标题 -->
+          <span v-if="code" class="lb-code">{{ code }}</span>
+          <b v-if="title" class="lb-title">{{ title }}</b>
+
+          <!-- 非“只看长图”模式才显示页码计数 -->
+          <span v-if="!fullOnly" class="lb-counter">
+            {{ currentIndex + 1 }} / {{ normalizedItems.length }}
+          </span>
+
+          <!-- 右边操作区 -->
+          <div class="lb-actions">
+            <!-- 非“只看长图”模式才显示幻灯片和模式切换 -->
+            <template v-if="!fullOnly">
+              <button
+                v-if="normalizedItems.length > 1"
+                class="lb-btn"
+                :class="{ active: isPlaying }"
+                type="button"
+                @click="togglePlay"
+              >
+                {{ isPlaying ? '⏸ 暂停' : '▶ 幻灯片' }}
+              </button>
+
+              <button
+                v-if="currentItem.isTile"
+                class="lb-btn"
+                :class="{ active: showFull }"
+                type="button"
+                @click="showFull = !showFull"
+              >
+                {{ showFull ? '单张模式' : '完整长图' }}
+              </button>
+            </template>
+
+            <!-- 关闭按钮始终显示 -->
+            <button class="lb-btn lb-close" type="button" title="关闭 (Esc)" @click="close">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- 中间舞台（点击黑色背景关闭/退回） -->
+        <div class="lb-stage" @click.self="onBackgroundClick">
+          <button
+            v-if="!fullOnly && normalizedItems.length > 1"
+            class="lb-nav lb-prev"
+            type="button"
+            aria-label="上一张"
+            @click="prev"
+          >
+            ‹
+          </button>
+
+          <!-- 1. 完整长图滚动模式（开启了 fullOnly，或手动点了完整长图） -->
+          <div
+            v-if="fullOnly || (currentItem.isTile && showFull)"
+            class="lb-frame-full"
+          >
+            <img :src="currentItem.src" referrerpolicy="no-referrer" class="lb-img-full" />
+          </div>
+
+          <!-- 2. 拼图切片：单张裁切模式 -->
+          <div
+            v-else-if="currentItem.isTile && !showFull"
+            class="lb-frame-tile"
+            :style="{ '--ar': currentItem.ar }"
+          >
+            <img
+              :src="currentItem.src"
+              referrerpolicy="no-referrer"
+              class="lb-img-tile"
+              :style="currentItem.style"
+            />
+          </div>
+
+          <!-- 3. 普通单图模式 -->
+          <div v-else class="lb-frame-single" @click.self="onBackgroundClick">
+            <img :src="currentItem.src" referrerpolicy="no-referrer" class="lb-img-single" />
+          </div>
+
+          <button
+            v-if="!fullOnly && normalizedItems.length > 1"
+            class="lb-nav lb-next"
+            type="button"
+            aria-label="下一张"
+            @click="next"
+          >
+            ›
+          </button>
+        </div>
+
+        <!-- 底部缩略图导航条（fullOnly 模式或只有 1 张时不显示） -->
+        <div
+          v-if="!fullOnly && normalizedItems.length > 1"
+          class="lb-strip"
+          ref="stripRef"
+        >
+          <button
+            v-for="(item, idx) in normalizedItems"
+            :key="idx"
+            type="button"
+            class="lb-thumb"
+            :class="{ on: idx === currentIndex }"
+            @click="goTo(idx)"
+          >
+            <span
+              v-if="item.isTile"
+              class="lb-thumb-frame"
+              :style="{ aspectRatio: `${item.ar} / 1` }"
+            >
+              <img
+                :src="item.src"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                class="lb-img-tile"
+                :style="item.style"
+              />
+            </span>
+            <span v-else class="lb-thumb-frame">
+              <img
+                :src="item.src"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                class="lb-thumb-single"
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<script setup>
+import { ref, computed, watch, nextTick, onUnmounted } from 'vue';
+
+const props = defineProps({
+  items: {
+    type: Array,
+    default: () => [],
+  },
+  // 👇 新增：编号（如 'IPX-811'）
+  code: {
+    type: String,
+    default: '',
+  },
+  // 标题
+  title: {
+    type: String,
+    default: '',
+  },
+  interval: {
+    type: Number,
+    default: 2500,
+  },
+  topOffset: {
+    type: Number,
+    default: 0,
+  },
+  // 👇 新增：为 true 时只显示完整长图，不能切单张，顶部精简为只显示 code/标题 和关闭按钮
+  fullOnly: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const stripRef = ref(null);
+const visible = ref(false);
+const currentIndex = ref(0);
+const showFull = ref(false);
+const isPlaying = ref(false);
+let playTimer = null;
+
+// 统一处理数据：fullOnly 模式下按原图去重并强制走长图渲染
+const normalizedItems = computed(() => {
+  const rawList = props.items || [];
+  if (props.fullOnly) {
+    const seen = new Set();
+    const unique = [];
+    for (const item of rawList) {
+      const src = typeof item === 'string' ? item : item?.src;
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        unique.push({ isTile: false, src });
+      }
+    }
+    return unique;
+  }
+
+  return rawList.map((item) =>
+    typeof item === 'string' ? { isTile: false, src: item } : item
+  );
+});
+
+const currentItem = computed(() => normalizedItems.value[currentIndex.value] || null);
+
+function open(index = 0) {
+  const total = normalizedItems.value.length;
+  if (total === 0) return;
+
+  currentIndex.value = Math.max(0, Math.min(index, total - 1));
+  showFull.value = false;
+  visible.value = true;
+
+  window.addEventListener('keydown', onKeydown);
+  if (!props.fullOnly) {
+    scrollThumbIntoView(currentIndex.value);
+  }
+}
+
+function close() {
+  visible.value = false;
+  stopPlay();
+  window.removeEventListener('keydown', onKeydown);
+}
+
+function onBackgroundClick() {
+  if (!props.fullOnly && showFull.value && currentItem.value?.isTile) {
+    showFull.value = false;
+  } else {
+    close();
+  }
+}
+
+function goTo(index) {
+  const total = normalizedItems.value.length;
+  if (total === 0) return;
+  currentIndex.value = (index + total) % total;
+  scrollThumbIntoView(currentIndex.value);
+}
+
+function prev() {
+  goTo(currentIndex.value - 1);
+}
+
+function next() {
+  goTo(currentIndex.value + 1);
+}
+
+function onKeydown(e) {
+  if (e.key === 'Escape') {
+    close();
+  } else if (!props.fullOnly && e.key === 'ArrowLeft') {
+    prev();
+  } else if (!props.fullOnly && e.key === 'ArrowRight') {
+    next();
+  }
+}
+
+async function scrollThumbIntoView(index) {
+  await nextTick();
+  const activeBtn = stripRef.value?.children[index];
+  activeBtn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function togglePlay() {
+  if (isPlaying.value) stopPlay();
+  else startPlay();
+}
+
+function startPlay() {
+  if (normalizedItems.value.length <= 1) return;
+  isPlaying.value = true;
+  playTimer = setInterval(next, props.interval);
+}
+
+function stopPlay() {
+  isPlaying.value = false;
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+  }
+}
+
+watch(normalizedItems, (list) => {
+  if (list.length === 0 && visible.value) {
+    close();
+  } else if (currentIndex.value >= list.length) {
+    currentIndex.value = Math.max(0, list.length - 1);
+  }
+});
+
+onUnmounted(() => {
+  stopPlay();
+  window.removeEventListener('keydown', onKeydown);
+});
+
+defineExpose({ open, close });
+</script>
+
+<style scoped>
+.lightbox {
+  position: fixed;
+  left: 0;
+  width: 100vw;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff;
+}
+
+.lb-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 20px;
+  box-sizing: border-box;
+}
+
+/* 顶部栏 */
+.lb-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.lb-code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.lb-title {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lb-counter {
+  color: #aaa;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.lb-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lb-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.lb-btn:hover,
+.lb-btn.active {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* 中间舞台 */
+.lb-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.lb-nav {
+  width: 44px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 28px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lb-nav:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* 1. 拼图裁切模式 */
+.lb-frame-tile {
+  aspect-ratio: var(--ar);
+  width: min(80vw, calc(66vh * var(--ar)));
+  max-height: 66vh;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #111;
+}
+.lb-img-tile {
+  display: block;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* 2. 完整长图滚动模式（fullOnly 时占满中间区域方便上下滚动查看） */
+.lb-frame-full {
+  width: min(86vw, 960px);
+  height: 100%;
+  max-height: 82vh;
+  overflow-y: auto;
+  border-radius: 6px;
+  background: #111;
+}
+.lb-frame-full::-webkit-scrollbar {
+  width: 6px;
+}
+.lb-frame-full::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
+.lb-img-full {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 3. 普通单图模式 */
+.lb-frame-single {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.lb-img-single {
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* 底部缩略图导航条 */
+.lb-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+  flex-shrink: 0;
+}
+.lb-thumb {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: #222;
+  cursor: pointer;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.lb-thumb:hover {
+  opacity: 0.9;
+}
+.lb-thumb.on {
+  opacity: 1;
+  border-color: #409eff;
+}
+.lb-thumb-frame {
+  display: block;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.lb-thumb-single {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+</style>
