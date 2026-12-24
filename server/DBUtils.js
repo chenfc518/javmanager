@@ -1423,6 +1423,36 @@ export async function updateMovieInDB(movie = {}) {
     }
 }
 
+/**
+ * 按 ID 列表从 movies 表删除视频记录（同时清理 download_list 关联）
+ * @param {number[]} ids
+ */
+export async function deleteMoviesFromDB(ids = []) {
+    const cleanIds = Array.from(
+        new Set(
+            (Array.isArray(ids) ? ids : [ids])
+                .map((id) => Number(id))
+                .filter((id) => Number.isInteger(id) && id > 0)
+        )
+    );
+
+    if (cleanIds.length === 0) {
+        return { success: false, error: '请选择要删除的视频！' };
+    }
+
+    const db = await createTable();
+    const placeholders = cleanIds.map(() => '?').join(',');
+    try {
+        await db.run(`DELETE FROM download_list WHERE movie_id IN (${placeholders})`, cleanIds);
+    } catch {}
+
+    const res = await db.run(`DELETE FROM ${movie_table_name} WHERE id IN (${placeholders})`, cleanIds);
+    return {
+        success: true,
+        deletedCount: res?.changes || 0,
+    };
+}
+
 
 
 

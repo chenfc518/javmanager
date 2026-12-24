@@ -18,6 +18,7 @@ import {
     addMovieToDB,
     findNonLocalMovieByCode,
     updateMovieInDB,
+    deleteMoviesFromDB,
 } from "./DBUtils.js";
 import { invalidateFacetsCache } from "./services/appCache.js";
 import {
@@ -312,6 +313,19 @@ async function setupExpressRoutes(app) {
         try {
             const result = await updateMovieInDB(req.body || {});
             if (result.success) {
+                await invalidateFacetsCache();
+            }
+            res.json(result);
+        } catch (err) {
+            returnError(res, err);
+        }
+    });
+
+    app.post('/api/delete_movies', async (req, res) => {
+        try {
+            const rawIds = req.body?.ids ?? (req.body?.id !== undefined ? [req.body.id] : []);
+            const result = await deleteMoviesFromDB(rawIds);
+            if (result.success && result.deletedCount > 0) {
                 await invalidateFacetsCache();
             }
             res.json(result);

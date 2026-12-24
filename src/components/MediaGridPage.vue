@@ -12,7 +12,9 @@ import {
 } from "../utils/index.js";
 import ImageLightbox from "./ImageLightbox.vue";
 import BatchActionBar from './BatchActionBar.vue';
+import MsgBox from './MsgBox.vue';
 import {toast} from "../utils/toast.js";
+import bus, { SCAN_FINISHED } from "../utils/eventBus.js";
 const props = defineProps({
   list: {
     type: Array,
@@ -84,6 +86,70 @@ let copyTimer = null;
 const downloadingId = ref(null);
 const downloadSuccessId = ref(null);
 let downloadSuccessTimer = null;
+
+const deleteConfirmVisible = ref(false);
+const pendingDeleteIds = ref([]);
+const deleteConfirmMsg = ref('');
+const isDeleting = ref(false);
+
+function onDeleteSingle(item) {
+  if (!item?.id) return;
+  pendingDeleteIds.value = [item.id];
+  const label = item.num || item.title || `ID ${item.id}`;
+  deleteConfirmMsg.value = `确定要从数据库中删除「${label}」吗？删除后无法恢复。`;
+  deleteConfirmVisible.value = true;
+}
+
+function handleBatchDelete() {
+  const ids = Array.from(selectedMap.keys()).filter(Boolean);
+  if (ids.length === 0) {
+    toast.info('请先选择要删除的视频！');
+    return;
+  }
+  pendingDeleteIds.value = ids;
+  deleteConfirmMsg.value = `确定要从数据库中删除选中的 ${ids.length} 部视频吗？删除后无法恢复。`;
+  deleteConfirmVisible.value = true;
+}
+
+async function handleDeleteConfirmClick(type) {
+  deleteConfirmVisible.value = false;
+  if (type !== 1 || isDeleting.value) {
+    pendingDeleteIds.value = [];
+    return;
+  }
+
+  const idsToDelete = [...pendingDeleteIds.value];
+  pendingDeleteIds.value = [];
+  if (idsToDelete.length === 0) return;
+
+  isDeleting.value = true;
+  try {
+    const res = await fetch(window.get_api_url('api/delete_movies'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: idsToDelete }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.success) {
+      toast.error(data?.error || '删除失败！');
+      return;
+    }
+
+    for (const id of idsToDelete) {
+      selectedMap.delete(id);
+    }
+    if (isMultiSelect.value && selectedMap.size === 0) {
+      exitMultiSelect();
+    }
+
+    toast.success(idsToDelete.length === 1 ? '删除成功！' : `已删除 ${data.deletedCount || idsToDelete.length} 部视频！`);
+    bus.emit(SCAN_FINISHED);
+  } catch (err) {
+    toast.error('删除失败：' + (err?.message || '请检查后端服务！'));
+  } finally {
+    isDeleting.value = false;
+  }
+}
 
 function getActorList(actorStr) {
   if (!actorStr || typeof actorStr !== 'string') return [];
@@ -642,38 +708,8 @@ function onImageError(e, item) {
               </svg>
             </button>
 
-            <!-- 情况 2：非多选模式下显示原有的“收藏”和“查看截图” -->
+            <!-- 情况 2：非多选模式下显示“查看截图”、“修改”、“删除” -->
             <template v-else>
-              <button
-                  type="button"
-                  class="cover-circle-btn"
-                  :class="{ 'is-liked': isFavorite(item,favoriteList) }"
-                  title="收藏"
-                  @click.stop="onAddFavorite(item)"
-              >
-                <svg
-                    v-if="isFavorite(item,favoriteList)"
-                    class="icon-sm"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                >
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-
-                <svg
-                    v-else
-                    class="icon-sm"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                >
-                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                </svg>
-              </button>
-
               <button
                   type="button"
                   class="cover-circle-btn"
@@ -698,7 +734,52 @@ function onImageError(e, item) {
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
                 </svg>
               </button>
+
+              <button
+                  type="button"
+                  class="cover-circle-btn is-delete-btn"
+                  title="删除"
+                  @click.stop="onDeleteSingle(item)"
+              >
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+              </button>
             </template>
+          </div>
+
+          <!-- 左下角：收藏按钮 -->
+          <div v-if="!isMultiSelect" class="cover-bottom-left">
+            <button
+                type="button"
+                class="cover-circle-btn"
+                :class="{ 'is-liked': isFavorite(item,favoriteList) }"
+                title="收藏"
+                @click.stop="onAddFavorite(item)"
+            >
+              <svg
+                  v-if="isFavorite(item,favoriteList)"
+                  class="icon-sm"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+              >
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+
+              <svg
+                  v-else
+                  class="icon-sm"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+              >
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+            </button>
           </div>
 
           <!-- 右下角：评分角标 -->
@@ -941,9 +1022,15 @@ function onImageError(e, item) {
         @batch-download="handleBatchDownload"
         @batch-copy="handleBatchCopy"
         @batch-favorite="handleBatchFavorite"
+        @batch-delete="handleBatchDelete"
         @batch-playlist="() => emit('batch-playlist', Array.from(selectedMap.keys()))"
         @batch-mark-downloaded="() => emit('batch-mark-downloaded', Array.from(selectedMap.keys()))"
         @exit="exitMultiSelect"
+    />
+
+    <MsgBox
+        :visible="deleteConfirmVisible"
+        :options="{ title: '确认删除', msg: deleteConfirmMsg, type: 1, onClick: handleDeleteConfirmClick }"
     />
   </div>
 </template>
@@ -1387,6 +1474,18 @@ function onImageError(e, item) {
   right: 8px;
   display: flex;
   gap: 6px;
+}
+
+.cover-bottom-left {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.cover-circle-btn.is-delete-btn:hover {
+  color: #fb7185;
 }
 
 .cover-circle-btn {
