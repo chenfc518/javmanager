@@ -1609,6 +1609,12 @@ export async function getMovieDataByCode(code) {
     try {
         const busData = await getJavbusMovieData(cleanCode);
         if (busData) {
+            if (!busData.webfanart) {
+                const dmmCover = await getDmmCoverUrl(cleanCode).catch(() => '');
+                if (dmmCover) {
+                    busData.webfanart = dmmCover;
+                }
+            }
             return { ...busData, source: 'javbus' };
         }
     } catch (err) {
@@ -1619,6 +1625,12 @@ export async function getMovieDataByCode(code) {
     try {
         const j321Data = await getJav321MovieData(cleanCode);
         if (j321Data) {
+            if (!j321Data.webfanart) {
+                const dmmCover = await getDmmCoverUrl(cleanCode).catch(() => '');
+                if (dmmCover) {
+                    j321Data.webfanart = dmmCover;
+                }
+            }
             return { ...j321Data, source: 'jav321' };
         }
     } catch (err) {
